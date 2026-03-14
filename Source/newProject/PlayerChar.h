@@ -5,6 +5,8 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "camera/CameraComponent.h"
+#include "Resource_M.h"
+#include "kismet/GameplayStatics.h"
 #include "PlayerChar.generated.h"
 
 UCLASS()
@@ -27,6 +29,7 @@ public:
 	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
+	//player movement functions created as UFUNCTION to be used in the input component
 	UFUNCTION()
 		void MoveForward(float axisValue);
 
@@ -42,6 +45,57 @@ public:
 	UFUNCTION()
 		void FindObject();
 
+	UFUNCTION(BlueprintCallable)
+		void SetHealth(float amount);
+
+	UFUNCTION(BlueprintCallable)
+		void SetHunger(float amount);
+
+	UFUNCTION(BlueprintCallable)
+		void SetStamina(float amount);
+
+	UFUNCTION()
+		void DecreaseStats();
+
+	UFUNCTION()
+		void GiveResource(float amount, FString resourceType);
+		
+		
+		//Uproperty 
+
+		
+	UPROPERTY(EditAnywhere, category = "Resources")
+		int Wood;
+
+	UPROPERTY(EditAnywhere, category = "Resources")
+		int Stone;
+
+	UPROPERTY(EditAnywhere, category = "Resources")
+		int Berry;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Resources")
+		TArray<int> ResourcesArray;
+
+	UPROPERTY(EditAnywhere, category = "Resources")
+		TArray<FString> ResourcesNameArray;
+
+	UPROPERTY(EditAnywhere, Category = "HitMaker")
+		UMaterialInterface* hitDecal;
+
 	UPROPERTY(VisibleAnywhere)
 		UCameraComponent* playerCamComp;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Player Settings")
+		float Health = 100.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, category = "player settings")
+		float Hunger = 100.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, category = "player settings")
+		float stamina = 100.0f;
+
+	
+
+	
+
 };
