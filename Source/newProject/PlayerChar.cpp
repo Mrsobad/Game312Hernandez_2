@@ -16,10 +16,14 @@ APlayerChar::APlayerChar()
 
 	playerCamComp->bUsePawnControlRotation = true;
 
-	ResourcesArray.SetNum(3);
+	//initializing resource arrays
+	ResourcesArray.SetNum(6);
 	ResourcesNameArray.Add(TEXT("Wood"));
 	ResourcesNameArray.Add(TEXT("Stone"));
 	ResourcesNameArray.Add(TEXT("Berry"));
+	ResourcesNameArray.Add(TEXT("Tree"));
+	ResourcesNameArray.Add(TEXT("Rock"));
+	ResourcesNameArray.Add(TEXT("Bush"));
 
 }
 
@@ -74,7 +78,7 @@ void APlayerChar::stopJump()
 {
 	bPressedJump = false;
 }
-
+//function to find objects in front of the player and interact with them
 void APlayerChar::FindObject()
 {
 	FHitResult HitResult;
@@ -88,6 +92,7 @@ void APlayerChar::FindObject()
 	QueryParams.bTraceComplex = true;
 	QueryParams.bReturnFaceIndex = true;
 
+	//line trace to find objects in front of the player and interact with them if they are resources
 	if (GetWorld()->LineTraceSingleByChannel(HitResult, StartLocation, EndLocation, ECC_Visibility, QueryParams))
 	{
 		AResource_M* HitResource = Cast<AResource_M>(HitResult.GetActor());
@@ -122,7 +127,7 @@ void APlayerChar::FindObject()
 		
 	}
 }
-
+//functions to set player stats, decrease them over time, and give resources to the player
 void APlayerChar::SetHealth(float amount)
 {
 	if (Health + amount < 100)
@@ -162,7 +167,7 @@ void APlayerChar::DecreaseStats()
 	}
 
 }
-
+//function to give resources to the player based on the resource type and amount
 void APlayerChar::GiveResource(float amount, FString resourceType)
 {
 	if (resourceType == "Wood")
@@ -178,6 +183,21 @@ void APlayerChar::GiveResource(float amount, FString resourceType)
 	if (resourceType == "Berry")
 	{
 		ResourcesArray[2] = ResourcesArray[2] + amount;
+	}
+
+	if (resourceType == "Tree")
+	{
+		ResourcesArray[3] = ResourcesArray[3] + amount;
+	}
+
+	if (resourceType == "Rock")
+	{
+		ResourcesArray[4] = ResourcesArray[4] + amount;
+	}
+
+	if (resourceType == "Bush")
+	{
+		ResourcesArray[5] = ResourcesArray[5] + amount;
 	}
 }
 

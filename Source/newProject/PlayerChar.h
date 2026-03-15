@@ -61,7 +61,7 @@ public:
 		void GiveResource(float amount, FString resourceType);
 		
 		
-		//Uproperty 
+		//Uproperty variables for resources, player stats, and hit decal
 
 		
 	UPROPERTY(EditAnywhere, category = "Resources")
@@ -72,6 +72,15 @@ public:
 
 	UPROPERTY(EditAnywhere, category = "Resources")
 		int Berry;
+
+	UPROPERTY(EditAnywhere, category = "Resources")
+		int Tree;
+
+	UPROPERTY(EditAnywhere, category = "Resources")
+		int Rock;
+
+	UPROPERTY(EditAnywhere, category = "Resources")
+		int Bush;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Resources")
 		TArray<int> ResourcesArray;
