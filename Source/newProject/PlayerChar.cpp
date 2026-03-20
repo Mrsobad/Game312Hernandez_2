@@ -17,6 +17,7 @@ APlayerChar::APlayerChar()
 	playerCamComp->bUsePawnControlRotation = true;
 
 	//initializing resource arrays
+	BuildingArray.SetNum(3);
 	ResourcesArray.SetNum(6);
 	ResourcesNameArray.Add(TEXT("Wood"));
 	ResourcesNameArray.Add(TEXT("Stone"));
@@ -41,6 +42,16 @@ void APlayerChar::BeginPlay()
 void APlayerChar::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	if (isBuilding)
+	{
+		if (spawnedPart)
+		{
+			FVector startLocation = playerCamComp->GetComponentLocation();
+			FVector direction = playerCamComp->GetForwardVector() * 400.0f;
+			FVector endLocation = startLocation + direction;
+			spawnedPart->SetActorLocation(endLocation);
+		}
+	}
 
 }
 
@@ -55,6 +66,7 @@ void APlayerChar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
 	PlayerInputComponent->BindAction("JumpEvent", IE_Pressed, this, &APlayerChar::startJump);
 	PlayerInputComponent->BindAction("JumpEvent", IE_Released, this, &APlayerChar::stopJump);
 	PlayerInputComponent->BindAction("Interact", IE_Pressed, this, &APlayerChar::FindObject);
+	PlayerInputComponent->BindAction("RotPart", IE_Pressed, this, &APlayerChar::RotateBuilding);
 }
 //player movement functions
 void APlayerChar::MoveForward(float axisValue)
@@ -92,40 +104,51 @@ void APlayerChar::FindObject()
 	QueryParams.bTraceComplex = true;
 	QueryParams.bReturnFaceIndex = true;
 
-	//line trace to find objects in front of the player and interact with them if they are resources
-	if (GetWorld()->LineTraceSingleByChannel(HitResult, StartLocation, EndLocation, ECC_Visibility, QueryParams))
+	if (! isBuilding)
 	{
-		AResource_M* HitResource = Cast<AResource_M>(HitResult.GetActor());
-		if (stamina > 5.0f)
+		//line trace to find objects in front of the player and interact with them if they are resources
+		if (GetWorld()->LineTraceSingleByChannel(HitResult, StartLocation, EndLocation, ECC_Visibility, QueryParams))
 		{
-			if (HitResource)
+			AResource_M* HitResource = Cast<AResource_M>(HitResult.GetActor());
+			if (stamina > 5.0f)
 			{
-				FString hitName = HitResource->resourceName;
-				int resourceValue = HitResource->resourceAmount;
-
-				HitResource->TotalResource = HitResource->TotalResource - resourceValue;
-
-				if (HitResource->TotalResource > resourceValue)
+				if (HitResource)
 				{
-					GiveResource(resourceValue, hitName);
+					FString hitName = HitResource->resourceName;
+					int resourceValue = HitResource->resourceAmount;
 
-					check(GEngine != nullptr);
-					GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Resource Collected"));
+					HitResource->TotalResource = HitResource->TotalResource - resourceValue;
 
-					UGameplayStatics::SpawnDecalAtLocation(GetWorld(), hitDecal, FVector(10.0f, 10.0f, 10.0f), HitResult.Location, FRotator(-90,0,0), 2.0f);
-					
-					SetStamina(-5.0f);
-				}
-				else
-				{
-					HitResource->Destroy();
-					check(GEngine != nullptr);
-					GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Resource Depleted"));
+					if (HitResource->TotalResource > resourceValue)
+					{
+						GiveResource(resourceValue, hitName);
+
+						check(GEngine != nullptr);
+						GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Resource Collected"));
+
+						UGameplayStatics::SpawnDecalAtLocation(GetWorld(), hitDecal, FVector(10.0f, 10.0f, 10.0f), HitResult.Location, FRotator(-90, 0, 0), 2.0f);
+
+						SetStamina(-5.0f);
+					}
+					else
+					{
+						HitResource->Destroy();
+						check(GEngine != nullptr);
+						GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Resource Depleted"));
+					}
 				}
 			}
+
 		}
+
 		
 	}
+	else
+		{
+			isBuilding = false;
+		}
+
+	
 }
 //functions to set player stats, decrease them over time, and give resources to the player
 void APlayerChar::SetHealth(float amount)
@@ -146,7 +169,7 @@ void APlayerChar::SetHunger(float amount)
 
 void APlayerChar::SetStamina(float amount)
 {
-	if (stamina + amount < 100)
+	if (stamina + amount <= 100)
 	{
 		stamina = stamina + amount;
 	}
@@ -159,7 +182,7 @@ void APlayerChar::DecreaseStats()
 		SetHunger(-1.0f);
 	}
 
-	SetStamina(10.0f);
+	SetStamina(5.0f);
 
 	if (Hunger <= 0)
 	{
@@ -198,6 +221,70 @@ void APlayerChar::GiveResource(float amount, FString resourceType)
 	if (resourceType == "Bush")
 	{
 		ResourcesArray[5] = ResourcesArray[5] + amount;
+	}
+}
+
+void APlayerChar::UpdateResources(float woodAmount, float stoneAmount, FString buildObject)
+{
+	if (woodAmount <= ResourcesArray[0])
+	{
+		if (stoneAmount <= ResourcesArray[1])
+		{
+			ResourcesArray[0] = ResourcesArray[0] - woodAmount;
+			ResourcesArray[1] = ResourcesArray[1] - stoneAmount;
+
+			if (buildObject == "Wall")
+			{
+				BuildingArray[0] = BuildingArray[0] + 1;
+			}
+
+			if
+				(buildObject == "Floor")
+			{
+				BuildingArray[1] = BuildingArray[1] + 1;
+			}
+
+			if (buildObject == "Ceiling")
+			{
+				BuildingArray[2] = BuildingArray[2] + 1;
+			}
+		}
+	}
+}
+
+//function to spawn building parts in front of the player based on the building type 
+// and if the player has enough building resources
+void APlayerChar::spawnBuilding(int buildID, bool& isSuccess)
+{
+	if (!isBuilding)
+	{
+		if (BuildingArray[buildID] >= 1)
+		{	
+			isBuilding = true;
+			FActorSpawnParameters spawnParams;
+			FVector startLocation = playerCamComp->GetComponentLocation();
+			FVector direction = playerCamComp->GetForwardVector() * 400.0f;
+			FVector endLocation = startLocation + direction;
+			FRotator myRot(0, 0, 0);
+
+			BuildingArray[buildID] = BuildingArray[buildID] - 1;
+
+			spawnedPart = GetWorld()->SpawnActor<ABuildingPart>(BuildingPartClass, endLocation, myRot, spawnParams);
+			
+			isSuccess = true;
+		}
+		
+			isSuccess = false;
+
+	}
+}
+//function to rotate building parts when building
+
+void APlayerChar::RotateBuilding()
+{
+	if (isBuilding)
+	{
+		spawnedPart->AddActorWorldRotation(FRotator(0, 90, 0));
 	}
 }
 
