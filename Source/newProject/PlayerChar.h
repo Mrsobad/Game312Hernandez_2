@@ -7,6 +7,7 @@
 #include "camera/CameraComponent.h"
 #include "Resource_M.h"
 #include "kismet/GameplayStatics.h"
+#include "BuildingPart.h"
 #include "PlayerChar.generated.h"
 
 UCLASS()
@@ -59,6 +60,22 @@ public:
 
 	UFUNCTION()
 		void GiveResource(float amount, FString resourceType);
+
+		//function to update player resources and building supplies when building objects
+
+	UFUNCTION(BlueprintCallable)
+		void UpdateResources(float woodAmount, float stoneAmount, FString buildObject);
+
+		//function to spawn building objects based on the building ID
+
+	UFUNCTION(BlueprintCallable)
+		void spawnBuilding(int buildID, bool& isSuccess);
+
+		//function to rotate building objects when building
+
+	UFUNCTION()
+		void RotateBuilding();
+		
 		
 		
 		//Uproperty variables for resources, player stats, and hit decal
@@ -102,6 +119,18 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, category = "player settings")
 		float stamina = 100.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, category = "Building Supplies")
+		TArray<int> BuildingArray;
+
+	UPROPERTY()
+		bool isBuilding;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
+		TSubclassOf<ABuildingPart> BuildingPartClass;
+
+	UPROPERTY()
+		ABuildingPart* spawnedPart;
 
 	
 
