@@ -8,6 +8,7 @@
 #include "Resource_M.h"
 #include "kismet/GameplayStatics.h"
 #include "BuildingPart.h"
+#include "PlayerWidget.h"
 #include "PlayerChar.generated.h"
 
 UCLASS()
@@ -131,6 +132,9 @@ public:
 
 	UPROPERTY()
 		ABuildingPart* spawnedPart;
+
+	UPROPERTY(Editanywhere, BlueprintReadWrite)
+		UPlayerWidget* playerUI;
 
 	
 
