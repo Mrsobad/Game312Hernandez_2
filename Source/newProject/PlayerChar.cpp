@@ -42,6 +42,9 @@ void APlayerChar::BeginPlay()
 void APlayerChar::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	playerUI->UpdateBars(Health, Hunger, stamina);
+
 	if (isBuilding)
 	{
 		if (spawnedPart)
