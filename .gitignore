@@ -73,3 +73,12 @@ Plugins/**/Intermediate/*
 
 # Cache files for the editor to use
 DerivedDataCache/*
+
+# Unreal packaged / build artifacts
+*.pdb
+*.ucas
+*.utoc
+*.pak
+
+# Packaged builds (extra safety)
+Windows/*
