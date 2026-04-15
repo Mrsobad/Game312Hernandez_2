@@ -134,7 +134,7 @@ public:
 	UPROPERTY()
 		ABuildingPart* spawnedPart;
 
-	UPROPERTY(Editanywhere, BlueprintReadWrite)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 		UPlayerWidget* playerUI;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
